@@ -1,0 +1,19 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+import sys
+
+from PySide6.QtWidgets import QApplication
+
+from vanna.gui.main_window import MainWindow
+from vanna.gui.theme import STYLESHEET
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLESHEET)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

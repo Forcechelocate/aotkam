@@ -1,0 +1,151 @@
+<!-- 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>vanna — options pricing &amp; Greek-attributed backtesting</title>
+<meta name="description" content="A model-driven options pricing, Greeks, and backtesting library. Real Black-Scholes/binomial pricing and Greek-attributed P&L, running live in your browser via Pyodide." />
+<meta name="keywords" content="options pricing, Black-Scholes, binomial tree, options Greeks, vanna, volga, options backtesting, implied volatility, iron condor, quantitative finance, Python, Pyodide" />
+<meta name="author" content="Krishna Anubhav" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://heykav.github.io/vanna/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://heykav.github.io/vanna/" />
+<meta property="og:title" content="vanna — options pricing &amp; Greek-attributed backtesting" />
+<meta property="og:description" content="Real Black-Scholes/binomial options pricing and Greek-attributed P&amp;L backtesting, running live in your browser via Pyodide — not a JS reimplementation." />
+<meta property="og:image" content="https://heykav.github.io/vanna/og-image.png" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="vanna" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="vanna — options pricing &amp; Greek-attributed backtesting" />
+<meta name="twitter:description" content="Real Black-Scholes/binomial options pricing and Greek-attributed P&amp;L backtesting, running live in your browser via Pyodide." />
+<meta name="twitter:image" content="https://heykav.github.io/vanna/og-image.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='84'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"vanna","applicationCategory":"FinanceApplication","operatingSystem":"Web Browser (Pyodide/WASM)","url":"https://heykav.github.io/vanna/","description":"A model-driven options pricing, Greeks, and backtesting library. Real Black-Scholes/binomial pricing and Greek-attributed P&L, running live in your browser via Pyodide.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Black-Scholes pricing","Binomial tree early-exercise pricing","Greek-attributed P&L decomposition (delta/gamma/theta/vega/vanna/volga)","Options strategy backtesting","Implied volatility solving"],"author":{"@type":"Person","name":"Krishna Anubhav","url":"https://github.com/heykav"},"codeRepository":"https://github.com/heykav/vanna"}
+</script>
+<!-- frame-ancestors and X-Frame-Options can't be set via <meta> - only a
+     real HTTP response header - and GitHub Pages doesn't let a static
+     site add custom response headers, so that protection genuinely isn't
+     available here rather than silently pretended at. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://www.deribit.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.6/full/pyodide.js"
+        integrity="sha384-NV89XnNMjL1QhwMSII1A5nl9HxxqvDhq6dsIoI2bComfFnFR06or2wdEAHhXEgOI"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+        integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+        crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div class="hero"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="img/hero-light.svg">
+  <img src="img/hero-dark.svg" alt="vanna: options pricing, Greeks and backtesting with every trade's P&amp;L attributed to its Greeks" width="1280" height="320">
+</picture></div>
+
+<header>
+  <h1><span>vanna</span> — live in your browser</h1>
+  <p>Real Python (Black-Scholes, binomial tree, Greek-attributed P&amp;L) running client-side via
+     <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> — the exact same engine as
+     the desktop app and the test suite, not a JS reimplementation.
+     No server, no API key, nothing leaves your machine.
+     <a href="https://github.com/heykav/vanna" target="_blank" rel="noopener">Source →</a>
+  </p>
+</header>
+
+<div class="layout">
+  <div class="panel" id="controls">
+    <div class="section-label">Backtest parameters</div>
+
+    <label for="strategy">Strategy</label>
+    <select id="strategy">
+      <option value="iron_condor" selected>iron_condor</option>
+      <option value="long_call">long_call</option>
+      <option value="short_call">short_call</option>
+      <option value="long_put">long_put</option>
+      <option value="short_put">short_put</option>
+      <option value="long_straddle">long_straddle</option>
+      <option value="short_straddle">short_straddle</option>
+      <option value="long_call_spread">long_call_spread</option>
+      <option value="short_call_spread">short_call_spread</option>
+      <option value="covered_call">covered_call</option>
+    </select>
+
+    <label for="spot">Spot ($)</label>
+    <input id="spot" type="number" value="100" step="1" min="0.01" max="1000000" required />
+
+    <label for="iv">Entry IV</label>
+    <input id="iv" type="number" value="0.22" step="0.01" min="0.001" max="5" required />
+
+    <label for="rate">Risk-free rate</label>
+    <input id="rate" type="number" value="0.03" step="0.005" min="-1" max="1" required />
+
+    <label for="drift">Underlying drift (μ)</label>
+    <input id="drift" type="number" value="0.05" step="0.01" min="-5" max="5" required />
+
+    <label for="entryDte">Entry DTE</label>
+    <input id="entryDte" type="number" value="30" step="1" min="1" max="3650" required />
+
+    <label for="exitDte">Exit DTE</label>
+    <input id="exitDte" type="number" value="10" step="1" min="0" max="3649" required />
+
+    <label for="trades">Number of trades</label>
+    <input id="trades" type="number" value="20" step="1" min="1" max="5000" required />
+
+    <label for="seed">Random seed</label>
+    <input id="seed" type="number" value="42" step="1" min="0" max="2147483647" required />
+
+    <button id="run" disabled>Loading Python runtime…</button>
+    <div id="status" role="status" aria-live="polite">Downloading Pyodide + NumPy (~10MB, one time)…</div>
+
+    <div class="section-label">Summary</div>
+    <table id="summary"><tbody></tbody></table>
+  </div>
+
+  <div class="panel" id="results">
+    <div class="tabs" role="tablist">
+      <button data-tab="equity" class="active" role="tab" aria-selected="true">Equity Curve</button>
+      <button data-tab="payoff" role="tab" aria-selected="false">Payoff Diagram</button>
+      <button data-tab="attribution" role="tab" aria-selected="false">Greek Attribution</button>
+    </div>
+    <div class="tabpage active" id="tab-equity"><canvas id="chartEquity" height="120"></canvas></div>
+    <div class="tabpage" id="tab-payoff"><canvas id="chartPayoff" height="120"></canvas></div>
+    <div class="tabpage" id="tab-attribution"><canvas id="chartAttribution" height="120"></canvas></div>
+  </div>
+</div>
+
+<section class="live panel" id="live" aria-labelledby="live-h">
+  <h2 id="live-h">Live chain <span class="badge">real market data</span></h2>
+  <p class="live-note">Fetches the public, delayed Deribit BTC option book straight from your browser (no key, no server of mine), then prices every option with vanna's own engine. Not simulated. Prices are USD (Deribit quotes in BTC; converted with each expiry's forward). Rate is 0 and the forward is Deribit's, so this is Black-Scholes on a forward, which reproduces Deribit's own mark IV.</p>
+  <div class="live-controls">
+    <label for="liveExpiry">Expiry</label><select id="liveExpiry" disabled></select>
+    <label for="liveSide">Show</label>
+    <select id="liveSide"><option value="all">Calls and puts</option><option value="C">Calls</option><option value="P">Puts</option></select>
+    <label for="liveWidth">Strikes within</label>
+    <select id="liveWidth"><option value="0.1">±10% of forward</option><option value="0.25" selected>±25% of forward</option><option value="1">all strikes</option></select>
+    <label class="check"><input id="liveTwo" type="checkbox" checked /> two-sided quotes only</label>
+    <button id="liveRefresh" disabled>Fetch live chain</button>
+  </div>
+  <div id="liveStatus" role="status" aria-live="polite">Waiting for the Python runtime…</div>
+  <div id="liveMeta" class="live-meta"></div>
+  <div class="live-chart"><canvas id="chartSmile"></canvas></div>
+  <div class="table-wrap"><table id="liveTable"><thead></thead><tbody></tbody></table></div>
+  <p class="live-note small">Columns: <b>Mid</b> = (bid+ask)/2. <b>Model@mark</b> = vanna's Black-Scholes price at Deribit's mark IV; <b>Δ vs mid</b> = Model@mark minus Mid. <b>IV(mid)</b> = vol solved by vanna from the mid; <b>Deribit IV</b> = the exchange's mark IV. Greeks use IV(mid): vega and vanna per 1 vol point, volga per vol point squared, theta per day. Source: Deribit public API; data belongs to Deribit. Delayed snapshot, quotes can be stale or one-sided. Not trading advice.</p>
+</section>
+
+<div class="how"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="img/how-it-works-light.svg">
+  <img src="img/how-it-works-dark.svg" alt="How vanna works: inputs, synthetic path, price the legs, trade P&amp;L, Greek attribution" width="1200" height="400" loading="lazy">
+</picture></div>
+
+<p class="disclaimer"><strong>Educational tool, not trading advice.</strong> The backtest above runs on synthetic price paths (geometric Brownian motion with a stylised mean-reverting IV), so its results are only as realistic as that model; the Live chain section uses real public Deribit quotes (BTC options, forward-based, delayed). Single-name equity options only, flat rates and volatility, continuous dividend yield. Not production-audited software.</p>
+
+<footer>Made with ❤️ in India by Krishna Anubhav · <a href="https://github.com/heykav/vanna">heykav/vanna</a></footer>
+
+<script src="app.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
